@@ -18,3 +18,13 @@ To record new traces after obtaining the CSVs according to the top-level README,
 Dependencies: Python 3, NumPy, Pillow, FFmpeg, DejaVu Sans fonts, and a C compiler for recording traces. CSV time is instrumented wall time since the standalone solver entered. The grouped trace records every 32 minibatch updates and each epoch end; the Lloyd trace records each update.
 
 State outlines in `states.json` are extracted from [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 (ISC license), derived from US Census Bureau cartographic boundaries.
+
+## SQL benchmark replay and matrix
+
+The second animation and the workload matrix are generated directly from the published [18-workload summary](../benchmarks/results/compatibility_final/summary.csv). The timeline represents measured median SQL latency; it is not a live query recording or an internal solver trace. Each workload has a shared measured time axis, but playback speed changes between workloads so the comparisons remain readable. RAM and SSE values are copied from the measured results.
+
+Regenerate the GIF, MP4, cover and matrix from the repository root:
+
+    python3 demo/benchmark_replay.py
+
+Dependencies: Python 3, Pillow and FFmpeg. The renderer uses locally available fonts with fallbacks. See [benchmark methodology](../benchmarks/COMPATIBILITY.md).
