@@ -1,0 +1,6 @@
+mkdir -p build
+cc -O2 -ffp-contract=off -mno-avx -mno-avx2 -mno-avx512f -fPIC -shared -I"/tmp/pgnew/root/usr/include/postgresql/17/server" -I"/tmp/pgnew/root/usr/include/postgresql" src/fused_packed_window.c -o build/emeans_fused.so -lm
+cc -O2 -ffp-contract=off -mno-avx -mno-avx2 -mno-avx512f -fPIC -shared -I"/tmp/pgnew/root/usr/include/postgresql/17/server" -I"/tmp/pgnew/root/usr/include/postgresql" src/next_window.c -o build/emeans_next.so -lm
+cc -O2 -ffp-contract=off -mno-avx -mno-avx2 -mno-avx512f -Isrc -Itests tests/search_exact.c -o build/search_exact -lm
+./build/search_exact
+queries=800000 tied=108182 mismatches=0

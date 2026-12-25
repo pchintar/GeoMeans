@@ -1,0 +1,629 @@
+PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+POSTGIS="3.5.2 dea6d0a" [EXTENSION] PGSQL="170" GEOS="3.13.1-CAPI-1.19.2" PROJ="9.6.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/home/agent/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db" (compiled against PROJ 9.5.1) LIBXML="2.9.14" LIBJSON="0.18" LIBPROTOBUF="1.5.1" WAGYU="0.5.0 (Internal)"
+256MB|off|0
+public|$libdir/postgis-3|ST_ClusterKMeans|w
+nextopt|$libdir/emeans_next|next_st_cluster|w
+
+descending 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 183.786 ms
+peak|35340
+coverage|207431|207431|207431|0|64
+missing|0
+1.222022906660587e+15|4093.0098123863145
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.025507 compact_sort=0.008748 id_pack=0.000000 idbytes=0 init=0.028166 shuffle=0.002565 train=0.059284 final=0.009974
+
+
+descending 1 stock
+WindowAgg
+  ->  Index Scan Backward using geo_pkey on geo
+audit|false
+next_module|false
+Time: 1531.494 ms (00:01.531)
+peak|138636
+coverage|207431|207431|207431|0|64
+missing|0
+1.5454012174412378e+15|3228.0556925935466
+
+
+descending 2 stock
+WindowAgg
+  ->  Index Scan Backward using geo_pkey on geo
+audit|false
+next_module|false
+Time: 1292.082 ms (00:01.292)
+peak|138192
+coverage|207431|207431|207431|0|64
+missing|0
+1.5454012174412378e+15|3228.0556925935466
+
+
+descending 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 208.636 ms
+peak|68784
+coverage|207431|207431|207431|0|64
+missing|0
+1.222022906660587e+15|4093.0098123863145
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.030321 compact_sort=0.019327 id_pack=0.000000 idbytes=0 init=0.031988 shuffle=0.002778 train=0.060398 final=0.008782
+
+
+descending 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 190.580 ms
+peak|69672
+coverage|207431|207431|207431|0|64
+missing|0
+1.222022906660587e+15|4093.0098123863145
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.027234 compact_sort=0.008588 id_pack=0.000000 idbytes=0 init=0.030600 shuffle=0.002281 train=0.061871 final=0.008434
+
+
+descending 3 stock
+WindowAgg
+  ->  Index Scan Backward using geo_pkey on geo
+audit|false
+next_module|false
+Time: 1309.036 ms (00:01.309)
+peak|138404
+coverage|207431|207431|207431|0|64
+missing|0
+1.5454012174412378e+15|3228.0556925935466
+
+
+unordered 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 188.119 ms
+peak|71932
+coverage|207431|207431|207431|0|64
+missing|0
+1.19700373579408e+15|3975.5381971390493
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.031986 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.035557 shuffle=0.002472 train=0.056928 final=0.008124
+
+
+unordered 1 stock
+WindowAgg
+  ->  Seq Scan on geo
+audit|false
+next_module|false
+Time: 2244.625 ms (00:02.245)
+peak|143764
+coverage|207431|207431|207431|0|64
+missing|0
+1.361064025713539e+15|3976.805044597083
+
+
+unordered 2 stock
+WindowAgg
+  ->  Seq Scan on geo
+audit|false
+next_module|false
+Time: 2281.124 ms (00:02.281)
+peak|144460
+coverage|207431|207431|207431|0|64
+missing|0
+1.361064025713539e+15|3976.805044597083
+
+
+unordered 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 172.534 ms
+peak|75084
+coverage|207431|207431|207431|0|64
+missing|0
+1.19700373579408e+15|3975.5381971390493
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.024394 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.032914 shuffle=0.002214 train=0.053096 final=0.008753
+
+
+unordered 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on geo
+audit|true
+next_module|false
+Time: 200.364 ms
+peak|76008
+coverage|207431|207431|207431|0|64
+missing|0
+1.19700373579408e+15|3975.5381971390493
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.025203 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.040553 shuffle=0.003094 train=0.066034 final=0.007892
+
+
+unordered 3 stock
+WindowAgg
+  ->  Seq Scan on geo
+audit|false
+next_module|false
+Time: 2223.942 ms (00:02.224)
+peak|147680
+coverage|207431|207431|207431|0|64
+missing|0
+1.361064025713539e+15|3976.805044597083
+
+
+radius 1 geo
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|true
+next_module|false
+Time: 4585.223 ms (00:04.585)
+peak|90048
+coverage|207431|207431|207431|0|180
+missing|0
+452907356604907.7|1180.3332128889374
+
+
+radius 1 stock
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|false
+next_module|false
+Time: 14087.364 ms (00:14.087)
+peak|138452
+coverage|207431|207431|207431|0|180
+missing|0
+465144840062181.2|1194.2244259086285
+
+
+radius 2 stock
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|false
+next_module|false
+Time: 13990.491 ms (00:13.990)
+peak|138580
+coverage|207431|207431|207431|0|180
+missing|0
+465144840062181.2|1194.2244259086285
+
+
+radius 2 geo
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|true
+next_module|false
+Time: 4163.619 ms (00:04.164)
+peak|90312
+coverage|207431|207431|207431|0|180
+missing|0
+452907356604907.7|1180.3332128889374
+
+
+radius 3 geo
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|true
+next_module|false
+Time: 4732.614 ms (00:04.733)
+peak|90448
+coverage|207431|207431|207431|0|180
+missing|0
+452907356604907.7|1180.3332128889374
+
+
+radius 3 stock
+WindowAgg
+  ->  Index Scan using geo_pkey on geo
+audit|false
+next_module|false
+Time: 16744.769 ms (00:16.745)
+peak|138596
+coverage|207431|207431|207431|0|180
+missing|0
+465144840062181.2|1194.2244259086285
+
+
+stored_xy 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_xy
+audit|true
+next_module|false
+Time: 231.454 ms
+peak|55148
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.030807 compact_sort=0.012024 id_pack=0.000000 idbytes=0 init=0.035823 shuffle=0.004658 train=0.084091 final=0.008338
+
+
+stored_xy 1 stock
+WindowAgg
+  ->  Index Scan using compat_xy_pkey on compat_xy
+audit|false
+next_module|false
+Time: 4964.657 ms (00:04.965)
+peak|110204
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_xy 2 stock
+WindowAgg
+  ->  Index Scan using compat_xy_pkey on compat_xy
+audit|false
+next_module|false
+Time: 5085.451 ms (00:05.085)
+peak|110216
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_xy 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_xy
+audit|true
+next_module|false
+Time: 221.760 ms
+peak|55088
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.029636 compact_sort=0.011138 id_pack=0.000000 idbytes=0 init=0.034502 shuffle=0.002526 train=0.066428 final=0.010549
+
+
+stored_xy 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_xy
+audit|true
+next_module|false
+Time: 240.221 ms
+peak|55020
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.028305 compact_sort=0.010868 id_pack=0.000000 idbytes=0 init=0.040473 shuffle=0.004101 train=0.076983 final=0.011200
+
+
+stored_xy 3 stock
+WindowAgg
+  ->  Index Scan using compat_xy_pkey on compat_xy
+audit|false
+next_module|false
+Time: 4802.403 ms (00:04.802)
+peak|110476
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_polygon 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_polygon
+audit|true
+next_module|false
+Time: 380.397 ms
+peak|36220
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.232197 compact_sort=0.009059 id_pack=0.000000 idbytes=0 init=0.028456 shuffle=0.002542 train=0.050862 final=0.009223
+
+
+stored_polygon 1 stock
+WindowAgg
+  ->  Index Scan using compat_polygon_pkey on compat_polygon
+audit|false
+next_module|false
+Time: 4593.903 ms (00:04.594)
+peak|218876
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_polygon 2 stock
+WindowAgg
+  ->  Index Scan using compat_polygon_pkey on compat_polygon
+audit|false
+next_module|false
+Time: 6072.575 ms (00:06.073)
+peak|218688
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_polygon 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_polygon
+audit|true
+next_module|false
+Time: 562.111 ms
+peak|74444
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.312265 compact_sort=0.011315 id_pack=0.000000 idbytes=0 init=0.093300 shuffle=0.003032 train=0.067639 final=0.011473
+
+
+stored_polygon 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_polygon
+audit|true
+next_module|false
+Time: 399.692 ms
+peak|74268
+coverage|207431|207431|207431|0|64
+missing|0
+19277770034.52712|2953.740728856167
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.239802 compact_sort=0.008012 id_pack=0.000000 idbytes=0 init=0.034424 shuffle=0.002373 train=0.053845 final=0.008548
+
+
+stored_polygon 3 stock
+WindowAgg
+  ->  Index Scan using compat_polygon_pkey on compat_polygon
+audit|false
+next_module|false
+Time: 4985.039 ms (00:04.985)
+peak|218312
+coverage|207431|207431|207431|0|64
+missing|0
+20710823172.96416|1952.8423710793306
+
+
+stored_line3d 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_line
+audit|true
+next_module|false
+Time: 273.610 ms
+peak|62612
+coverage|207431|207431|207431|0|64
+missing|0
+46038659710.61588|3726.2800151280917
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.084275 compact_sort=0.009861 id_pack=0.000000 idbytes=0 init=0.029528 shuffle=0.004096 train=0.071684 final=0.010239
+
+
+stored_line3d 1 stock
+WindowAgg
+  ->  Index Scan using compat_line_pkey on compat_line
+audit|false
+next_module|false
+Time: 3364.864 ms (00:03.365)
+peak|164696
+coverage|207431|207431|207431|0|64
+missing|0
+48574801476.70024|2601.586994484539
+
+
+stored_line3d 2 stock
+WindowAgg
+  ->  Index Scan using compat_line_pkey on compat_line
+audit|false
+next_module|false
+Time: 3110.400 ms (00:03.110)
+peak|165716
+coverage|207431|207431|207431|0|64
+missing|0
+48574801476.70024|2601.586994484539
+
+
+stored_line3d 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_line
+audit|true
+next_module|false
+Time: 293.057 ms
+peak|62608
+coverage|207431|207431|207431|0|64
+missing|0
+46038659710.61588|3726.2800151280917
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.106911 compact_sort=0.010188 id_pack=0.000000 idbytes=0 init=0.030431 shuffle=0.002664 train=0.080370 final=0.009270
+
+
+stored_line3d 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_line
+audit|true
+next_module|false
+Time: 235.270 ms
+peak|62612
+coverage|207431|207431|207431|0|64
+missing|0
+46038659710.61588|3726.2800151280917
+NOTICE:  FUSED n=207431 k=64 decoded=0 kernel=3 ingest=0.081897 compact_sort=0.007727 id_pack=0.000000 idbytes=0 init=0.026455 shuffle=0.002329 train=0.057175 final=0.008806
+
+
+stored_line3d 3 stock
+WindowAgg
+  ->  Index Scan using compat_line_pkey on compat_line
+audit|false
+next_module|false
+Time: 3300.714 ms (00:03.301)
+peak|165768
+coverage|207431|207431|207431|0|64
+missing|0
+48574801476.70024|2601.586994484539
+
+
+mixed_missing 1 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_mixed
+audit|true
+next_module|false
+Time: 259.136 ms
+peak|65764
+coverage|207431|207431|207431|0|64
+missing|0
+762614192076174.6|4048.6646696224407
+NOTICE:  FUSED n=207431 k=64 decoded=48559 kernel=3 ingest=0.088922 compact_sort=0.008341 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+
+
+mixed_missing 1 stock
+WindowAgg
+  ->  Index Scan using compat_mixed_pkey on compat_mixed
+audit|false
+next_module|false
+Time: 889.522 ms
+peak|156764
+coverage|207431|207431|207431|0|64
+missing|0
+864749702893049.4|3925.0299055569426
+
+
+mixed_missing 2 stock
+WindowAgg
+  ->  Index Scan using compat_mixed_pkey on compat_mixed
+audit|false
+next_module|false
+Time: 1007.025 ms (00:01.007)
+peak|158540
+coverage|207431|207431|207431|0|64
+missing|0
+864749702893049.4|3925.0299055569426
+
+
+mixed_missing 2 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_mixed
+audit|true
+next_module|false
+Time: 290.719 ms
+peak|65808
+coverage|207431|207431|207431|0|64
+missing|0
+762614192076174.6|4048.6646696224407
+NOTICE:  FUSED n=207431 k=64 decoded=48559 kernel=3 ingest=0.086427 compact_sort=0.008585 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+
+
+mixed_missing 3 geo
+Custom Scan (FusedEmeans)
+  ->  Seq Scan on compat_mixed
+audit|true
+next_module|false
+Time: 288.601 ms
+peak|65568
+coverage|207431|207431|207431|0|64
+missing|0
+762614192076174.6|4048.6646696224407
+NOTICE:  FUSED n=207431 k=64 decoded=48559 kernel=3 ingest=0.094333 compact_sort=0.007514 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+
+
+mixed_missing 3 stock
+WindowAgg
+  ->  Index Scan using compat_mixed_pkey on compat_mixed
+audit|false
+next_module|false
+Time: 1176.015 ms (00:01.176)
+peak|158484
+coverage|207431|207431|207431|0|64
+missing|0
+864749702893049.4|3925.0299055569426
+
+
+joined 1 geo
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|true
+next_module|false
+Time: 442.947 ms
+peak|110192
+coverage|207431|207431|207431|0|64
+missing|0
+1.1226535592021295e+15|4166.5256860617465
+
+
+joined 1 stock
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|false
+next_module|false
+Time: 1528.612 ms (00:01.529)
+peak|160076
+coverage|207431|207431|207431|0|64
+missing|0
+1.294613122552778e+15|3229.085341542463
+
+
+joined 2 stock
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|false
+next_module|false
+Time: 1463.369 ms (00:01.463)
+peak|162140
+coverage|207431|207431|207431|0|64
+missing|0
+1.294613122552778e+15|3229.085341542463
+
+
+joined 2 geo
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|true
+next_module|false
+Time: 315.090 ms
+peak|115772
+coverage|207431|207431|207431|0|64
+missing|0
+1.1226535592021295e+15|4166.5256860617465
+
+
+joined 3 geo
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|true
+next_module|false
+Time: 331.910 ms
+peak|117504
+coverage|207431|207431|207431|0|64
+missing|0
+1.1226535592021295e+15|4166.5256860617465
+
+
+joined 3 stock
+WindowAgg
+  ->  Merge Join
+        Merge Cond: (b.id = a.id)
+        ->  Index Only Scan using geo_pkey on geo b
+        ->  Sort
+              Sort Key: a.id
+              ->  Seq Scan on geo a
+audit|false
+next_module|false
+Time: 1435.066 ms (00:01.435)
+peak|167508
+coverage|207431|207431|207431|0|64
+missing|0
+1.294613122552778e+15|3229.085341542463
+

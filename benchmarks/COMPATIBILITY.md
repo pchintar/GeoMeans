@@ -17,8 +17,9 @@ Use a fresh development database, PostgreSQL 17 and PostGIS 3.5.2.
    `psql -X -f tests/compatibility_edges.sql`.
 3. Run `psql -X -f benchmarks/compatibility_fixtures.sql`. This creates
    benchmark-only unlogged tables; GeoMeans itself needs no additional storage.
-4. Run `python benchmarks/compatibility_bench.py` and
-   `python benchmarks/summarize_compatibility.py`.
+4. Run `python benchmarks/compatibility_bench.py benchmarks/results/reproduction` and
+   `python benchmarks/summarize_compatibility.py benchmarks/results/reproduction`.
+5. Run `psql -X -f tests/full_fastpath_verification.sql` to compare full original datasets against scalar E-Means.
 
 The final experiment uses three paired runs per case, alternating the order
 (candidate first, stock first, candidate first). Every call runs in a fresh

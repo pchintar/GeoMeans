@@ -1,0 +1,22 @@
+LOAD
+SET
+SET
+SET
+SET
+CREATE TABLE
+INSERT 0 5000
+INSERT 0 2
+ANALYZE
+SET
+psql:tests/sql_smoke.sql:8: NOTICE:  FUSED n=5002 k=8 decoded=5002 kernel=0 ingest=0.000268 compact_sort=0.000292 id_pack=0.000000 idbytes=0 init=0.000321 shuffle=0.000042 train=0.001883 final=0.000116
+SELECT 5002
+SET
+SET
+psql:tests/sql_smoke.sql:11: NOTICE:  FUSED n=5002 k=8 decoded=5002 kernel=3 ingest=0.001951 compact_sort=0.000560 id_pack=0.000000 idbytes=0 init=0.000194 shuffle=0.000048 train=0.004733 final=0.000150
+SELECT 5002
+DO
+      result      | assignments 
+------------------+-------------
+ SQL smoke passed |        5002
+(1 row)
+

@@ -10,7 +10,7 @@ GeoMeans splits a large set of map points into **K** geographic groups, giving h
 
 ### Why use it
 
-PostGIS already offers weighted K-Means through `ST_ClusterKMeans`, but on large inputs it can take many seconds and hundreds of megabytes of memory. GeoMeans targets that bottleneck. In the benchmarks below it ran **7.4× to 9.2× faster** than PostGIS, used **49% to 76% less peak memory** and produced **lower weighted SSE** (tighter clusters).
+PostGIS already offers weighted K-Means through `ST_ClusterKMeans`, but on large inputs it can take many seconds and hundreds of megabytes of memory. GeoMeans targets that bottleneck. In the original weighted-point benchmark it ran **7.4× to 9.2× faster** than PostGIS, used **49% to 76% less peak memory** and produced **lower weighted SSE** (tighter clusters).
 
 Call `nextopt.ST_ClusterKMeans` with the same geometry, K, optional radius and window syntax as PostGIS. A compact execution path handles simple primary-key scans; a general window function handles other query shapes. See [Compatibility](benchmarks/COMPATIBILITY.md) for the supported and tested cases.
 
@@ -33,6 +33,25 @@ The animation replays recorded centroid updates from standalone runs of both sol
 Five paired runs per configuration, GeoMeans first and unmodified PostGIS second, fresh backend per invocation. Full SQL result materialization is included. Peak RAM is Linux backend VmHWM (includes touched shared mappings); weighted SSE measures clustering quality, not ground-truth accuracy. All eligible records are included from GeoNames cities500 and the six Census states CA, TX, FL, NY, IL and OH. Nonpositive population weights are excluded because native PostGIS requires positive M weights. No input subsampling. **Zero label mismatches** between grouped search and the original scalar weighted E-Means reference across 2,259,364 output assignments.
 
 PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and parallel gather disabled, work_mem=256 MiB. These are end-to-end pipeline measurements, not solver-only gains. The [raw results](benchmarks/results/strict_reverse.csv), [full logs](benchmarks/results/strict_reverse.log), [source-data integrity checks](benchmarks/results/strict_input_audit.log) and [native binary audit](benchmarks/results/strict_binary_audit.log) are included. Other platforms and workloads may differ.
+
+### Expanded compatibility benchmark
+
+The expanded implementation was tested against unchanged stock PostGIS in 18 workload configurations (54 paired runs, 108 timed SQL executions). All 18 had lower median latency and peak backend memory; SSE decreased in 17 cases and was unchanged for K=1.
+
+| Workload | Speedup | Peak RAM reduction | SSE reduction |
+|---|---:|---:|---:|
+| Census weighted points, K=64 | 9.69× | 73.51% | 6.55% |
+| Stored 2D points | 21.45× | 50.02% | 6.92% |
+| Stored 2D polygons | 12.47× | 66.04% | 6.92% |
+| Stored 3D lines | 12.06× | 62.22% | 5.22% |
+| Mixed geometry, null and empty | 3.49× | 58.50% | 11.81% |
+| Joined input | 4.41× | 28.60% | 13.28% |
+| Radius limit (1,200 km; 180 clusters each) | 3.07× | 34.83% | 2.63% |
+| Partitioned input (8 partitions, K=8 each) | 1.06× | 7.80% | 11.72% |
+
+The polygon, line and mixed fixtures are derived from all 207,431 GeoNames records, not independent real-world polygon datasets. The Census result includes all 1,844,502 eligible blocks. The partitioned latency improvement is marginal and one paired run was slower. Lower SSE does not imply a smaller maximum cluster radius unless a radius constraint is imposed.
+
+[Full 18-workload results](benchmarks/results/compatibility_final/summary.csv) · [Protocol](benchmarks/COMPATIBILITY.md) · [Full-label verification](tests/full_fastpath_verification.log)
 
 ## How it works
 
