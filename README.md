@@ -4,11 +4,21 @@
 
 GeoMeans combines weighted [E-Means](https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means), exact grouped nearest-centroid search and a compact PostgreSQL execution path.
 
+### What it does
+
+GeoMeans splits a large set of map points into **K** geographic groups, giving heavier points more influence. With population as the weight, cluster centres are drawn towards where people are, rather than treating every location equally. This is useful for exploring service areas, planning candidate sites for facilities, or summarizing millions of locations as a few regions.
+
+### Why use it
+
+PostGIS already offers weighted K-Means through `ST_ClusterKMeans`, but on large inputs it can take many seconds and hundreds of megabytes of memory. GeoMeans targets that bottleneck. In the benchmarks below it ran **7.4× to 9.2× faster** than PostGIS, used **49% to 76% less peak memory** and produced **lower weighted SSE** (tighter clusters).
+
+You call `nextopt.ST_ClusterKMeans` with an `OVER (ORDER BY id)` window and get a cluster label for every row. It is an experimental prototype for a specific query shape, not a full replacement for the PostGIS function; see [Build and try it](#build-and-try-it) for the limits.
+
 ![Real split-screen clustering trace](assets/comparison.gif)
 
 [Watch the MP4](assets/comparison.mp4) · [How the animation was generated](demo/README.md) · [Benchmark protocol](benchmarks/PROTOCOL.md)
 
-The animation captures actual standalone solver centroid updates on all 1,844,502 eligible Census blocks. Only the displayed points are sampled. Both sides begin with identical centroids and share a clock; SQL benchmark figures are measured separately.
+The animation replays recorded centroid updates from standalone runs of both solvers on all 1,844,502 eligible Census blocks. Land is coloured by its nearest current centroid. Both sides begin with identical centroids and share a clock, with the first 0.6 s shown in slow motion. SQL benchmark figures are measured separately.
 
 ## Results
 
