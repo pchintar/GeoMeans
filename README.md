@@ -1,10 +1,28 @@
 # GeoMeans
 
-**Fast, memory-efficient geospatial clustering in PostgreSQL, with optional population weights.**
+**Faster spatial clustering in PostgreSQL, with lower memory use and lower clustering error.**
 
-GeoMeans combines weighted [E-Means](https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means), exact grouped nearest-centroid search and a compact PostgreSQL execution path.
+GeoMeans is an alternative to PostGIS's `ST_ClusterKMeans`. It groups spatial geometries into K clusters for tasks such as service-area planning, facility location and geographic data analysis. Optional weights, such as population, let some locations contribute more to the cluster centres than others.
 
-GeoMeans is an alternative to PostGIS's `ST_ClusterKMeans` for clustering spatial geometries, with the same geometry, cluster count, optional radius and window syntax. It uses a lightweight executor for eligible queries and a general window function for other supported cases. PostGIS remains installed and unchanged.
+On **1,844,502 US Census blocks**, clustering into 64 groups took **1.305 seconds instead of 12.644 seconds** with unmodified PostGIS:
+
+| Execution speed | Peak backend memory | Clustering quality |
+| :---: | :---: | :---: |
+| **9.69× speedup** | **73.51% less** | **6.55% lower weighted SSE** |
+
+All three gains come from the same end-to-end SQL benchmark. Weighted SSE measures the sum of weighted squared distances to the assigned cluster centres; lower is better under this objective.
+
+## Why GeoMeans?
+
+PostGIS uses Lloyd's K-Means algorithm, which repeatedly assigns geometries to their nearest centroid and recomputes cluster centres. For large datasets, these iterations are expensive. PostgreSQL also incurs overhead from buffering window partitions and materializing geometries before clustering can begin.
+
+GeoMeans tackles both the algorithmic cost and the database overhead:
+
+- **Better clustering:** Weighted [E-Means](https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means) replaces Lloyd's iterations with adaptive batch updates. It achieved lower SSE in 17 of 18 tested workloads and matched PostGIS for K=1.
+- **Faster computation:** Exact grouped nearest-centroid search skips groups of centroids that cannot contain the nearest one, without approximating assignments.
+- **Lower memory use:** A compact execution path avoids redundant partition buffering and geometry materialization in eligible queries, reusing temporary memory instead of allocating additional buffers.
+
+No GPU or additional persistent storage is required. Call `nextopt.ST_ClusterKMeans` using the same arguments and window syntax as the original function. GeoMeans runs alongside PostGIS, which remains installed and unchanged.
 
 ![Real split-screen clustering trace](assets/comparison.gif)
 
