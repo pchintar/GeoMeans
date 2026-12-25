@@ -11,7 +11,7 @@ SQL
 psql -X -v ON_ERROR_STOP=1 -f "$(dirname "$0")/census_load.sql"
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 CREATE SCHEMA nextopt;
-CREATE FUNCTION nextopt.ST_ClusterKMeans(geometry,integer,float8 DEFAULT 0) RETURNS integer AS '$libdir/emeans_next','next_st_cluster' LANGUAGE C WINDOW;
+CREATE FUNCTION nextopt.ST_ClusterKMeans(geom geometry,k integer,max_radius float8 DEFAULT NULL) RETURNS integer AS '$libdir/emeans_next','next_st_cluster' LANGUAGE C VOLATILE STRICT WINDOW COST 5000;
 SELECT n.nspname,p.proname,p.probin,p.prosrc,p.prokind,e.extname,p.oid::regprocedure
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
 LEFT JOIN pg_depend d ON d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.deptype='e'

@@ -19,6 +19,7 @@
 #include "nodes/parsenodes.h"
 #include "catalog/pg_constraint.h"
 #include "catalog/pg_class.h"
+#include "catalog/pg_inherits.h"
 #include "access/sysattr.h"
 #include "access/stratnum.h"
 
@@ -32,7 +33,7 @@ typedef struct {
  uint8_t *labels8;
  uint16_t *labels16;
  uint32_t *labels32;
- bool ready,presort,ids_packed;
+ bool ready,presort,descending,ids_packed;
  size_t idbyte;uint64_t idbase;unsigned idwidth;
 } FusedState;
 static bool fused_enabled=true;
@@ -49,7 +50,8 @@ static void fused_begin(CustomScanState *css,EState *estate,int eflags){
  s->gattr=intVal(list_nth(cs->custom_private,1));
  s->k=intVal(list_nth(cs->custom_private,2));
  s->idout=intVal(list_nth(cs->custom_private,3));
- s->presort=intVal(list_nth(cs->custom_private,4));
+ s->presort=intVal(list_nth(cs->custom_private,4))!=0;
+ s->descending=intVal(list_nth(cs->custom_private,4))==2;
  if(eflags&(EXEC_FLAG_BACKWARD|EXEC_FLAG_MARK))elog(ERROR,"fused benchmark only supports forward scan");
  s->child=ExecInitNode(linitial(cs->custom_plans),estate,eflags);
  css->custom_ps=list_make1(s->child);
@@ -148,6 +150,7 @@ static void fused_load(FusedState *s){
  PGFunction fz=load_external_function("$libdir/postgis-3","LWGEOM_z_point",true,NULL);
  PGFunction fm=load_external_function("$libdir/postgis-3","LWGEOM_m_point",true,NULL);
  double start=sec(); uint32_t fastcount=0;
+ GeometryReader reader={0};bool missing=false;
  while(true){
   CHECK_FOR_INTERRUPTS();
   TupleTableSlot *t=ExecProcNode(s->child);
@@ -163,17 +166,22 @@ static void fused_load(FusedState *s){
   if(nul)elog(ERROR,"fused prototype requires non-null ID");
   s->ids[s->n]=DatumGetInt64(id);
   Datum g=slot_getattr(t,s->gattr,&nul);
-  if(nul)elog(ERROR,"prototype requires non-null POINTZM");
   POINT4D *v=x+s->n;
-  bool fast=pointzm_fast(g,v);fastcount+=fast;
-  if(!fast||fused_verify){
-   POINT4D z={DatumGetFloat8(DirectFunctionCall1(fx,g)),DatumGetFloat8(DirectFunctionCall1(fy,g)),DatumGetFloat8(DirectFunctionCall1(fz,g)),DatumGetFloat8(DirectFunctionCall1(fm,g))};
-   if(fast&&memcmp(v,&z,sizeof(z)))elog(ERROR,"fused point decoder mismatch");
-   if(!fast)*v=z;
+  if(nul){*v=(POINT4D){0};missing=true;}
+  else {
+   bool fast=pointzm_fast(g,v);fastcount+=fast;
+   if(!fast){if(!read_geometry(&reader,g,v))missing=true;}
+   else {
+    if(fused_verify){
+     POINT4D z={DatumGetFloat8(DirectFunctionCall1(fx,g)),DatumGetFloat8(DirectFunctionCall1(fy,g)),DatumGetFloat8(DirectFunctionCall1(fz,g)),DatumGetFloat8(DirectFunctionCall1(fm,g))};
+     if(memcmp(v,&z,sizeof(z)))elog(ERROR,"fused point decoder mismatch");
+    }
+    if(!isfinite(v->x)||!isfinite(v->y)||!isfinite(v->z)||!isfinite(v->m)||v->m<=0)elog(ERROR,"invalid POINTZM");
+   }
   }
-  if(!isfinite(v->x)||!isfinite(v->y)||!isfinite(v->z)||!isfinite(v->m)||v->m<=0)elog(ERROR,"invalid POINTZM");
   s->n++;
  }
+ reader_free(&reader);
  double ingest=sec()-start;
  double sort_time=0;
  if(s->presort&&s->n>1){
@@ -185,22 +193,33 @@ static void fused_load(FusedState *s){
   uint64_t diff=(uint64_t)lo^(uint64_t)hi;
   if(!ordered&&diff){int shift=56;while(shift>0&&!(diff>>shift))shift-=8;compact_radix(s->ids,x,s->n,shift);}
   for(uint32_t i=1;i<s->n;i++)if(s->ids[i]<=s->ids[i-1])elog(ERROR,"compact sort requires distinct ordered IDs");
+  if(s->descending)for(uint32_t i=0;i<s->n/2;i++){
+   uint32_t j=s->n-1-i;int64 id=s->ids[i];s->ids[i]=s->ids[j];s->ids[j]=id;
+   POINT4D v=x[i];x[i]=x[j];x[j]=v;
+  }
   sort_time=sec()-st;
  }
  if(s->n==0){pfree(x);pfree(s->ids);s->ids=NULL;s->ready=true;MemoryContextSwitchTo(prev);return;}
- if(s->k<1||s->k>s->n)elog(ERROR,"invalid k");
- double pack_t=sec();size_t idbytes=pack_ids&&s->presort?id_pack(s):0;double pack_time=sec()-pack_t;
+ if(s->k<1||s->k>s->n)elog(ERROR,"K (%u) must be smaller than the number of rows in the group (%u)",s->k,s->n);
+ double pack_t=sec();size_t idbytes=pack_ids&&s->presort&&!s->descending?id_pack(s):0;double pack_time=sec()-pack_t;
  Phases ph={0};uint32_t k=s->k,n=s->n;
- POINT4D *c=palloc0(k*sizeof(*c));
- double tt=sec();
- if(n>=4096&&k>=8)lazy_seed(x,n,c,k,n>=1000000?256:64);
- else kmeans_init(x,n,c,k);
- ph.init=sec()-tt;
- uint32_t *labels=palloc((Size)n*sizeof(*labels));
- weighted_emeans(x,n,k,c,labels,3,.0625,1234,0,fused_verify?7:3,&ph);
- pfree(c);pfree(x);
- if(k<=256){s->labels8=palloc(n);for(uint32_t i=0;i<n;i++)s->labels8[i]=labels[i];pfree(labels);}
- else if(k<=65536){s->labels16=palloc((Size)n*2);for(uint32_t i=0;i<n;i++)s->labels16[i]=labels[i];pfree(labels);}
+ uint32_t *labels;
+ if(!missing&&k>1&&k<n){
+  POINT4D *c=palloc0(k*sizeof(*c));
+  double tt=sec();
+  if(n>=4096&&k>=8)lazy_seed(x,n,c,k,n>=1000000?256:64);
+  else kmeans_init(x,n,c,k);
+  ph.init=sec()-tt;
+  labels=palloc((Size)n*sizeof(*labels));
+  weighted_emeans(x,n,k,c,labels,3,.0625,1234,0,fused_verify?7:3,&ph);
+  pfree(c);
+ }else{
+  labels=palloc((Size)n*sizeof(*labels));
+  solve_partition(x,n,k,labels,0,fused_verify,missing);
+ }
+ pfree(x);
+ if(!missing&&k<=256){s->labels8=palloc(n);for(uint32_t i=0;i<n;i++)s->labels8[i]=labels[i];pfree(labels);}
+ else if(!missing&&k<=65536){s->labels16=palloc((Size)n*2);for(uint32_t i=0;i<n;i++)s->labels16[i]=labels[i];pfree(labels);}
  else s->labels32=labels;
  elog(NOTICE,"FUSED n=%u k=%u decoded=%u kernel=%d ingest=%.6f compact_sort=%.6f id_pack=%.6f idbytes=%zu init=%.6f shuffle=%.6f train=%.6f final=%.6f",n,k,fastcount,packed_select(packed_request,k),ingest,sort_time,pack_time,idbytes,ph.init,ph.shuffle,ph.train,ph.closing);
  s->ready=true;MemoryContextSwitchTo(prev);
@@ -249,7 +268,7 @@ static PlannedStmt *fused_planner(Query *parse,const char *query_string,int curs
  PlannedStmt *ps=previous_planner?previous_planner(parse,query_string,cursorOptions,boundParams):standard_planner(parse,query_string,cursorOptions,boundParams);
  if(!fused_enabled||cursorOptions & CURSOR_OPT_SCROLL||parse->commandType!=CMD_SELECT||parse->hasModifyingCTE||ps->rowMarks||ps->subplans||ps->parallelModeNeeded||!IsA(ps->planTree,WindowAgg))return ps;
  WindowAgg *w=(WindowAgg*)ps->planTree;Plan *p=&w->plan;
- if(w->partNumCols!=0||w->ordNumCols!=1||w->runCondition||p->qual||p->righttree||!p->lefttree||list_length(p->targetlist)!=2)return ps;
+ if(w->partNumCols!=0||w->ordNumCols>1||w->runCondition||p->qual||p->righttree||!p->lefttree||list_length(p->targetlist)!=2)return ps;
  Var *id=NULL;WindowFunc *wf=NULL;int idout=-1;ListCell *lc;
  foreach(lc,p->targetlist){
   TargetEntry *te=lfirst_node(TargetEntry,lc);
@@ -258,11 +277,11 @@ static PlannedStmt *fused_planner(Query *parse,const char *query_string,int curs
   else if(IsA(te->expr,WindowFunc)&&!wf)wf=(WindowFunc*)te->expr;
   else return ps;
  }
- if(!id||id->varno!=OUTER_VAR||id->vartype!=INT8OID||id->varattno!=w->ordColIdx[0]||idout<0||idout>1||!wf||wf->wintype!=INT4OID||wf->winagg||wf->winref!=w->winref||!correct_function(wf->winfnoid)||list_length(wf->args)!=3)return ps;
+ if(!id||id->varno!=OUTER_VAR||id->vartype!=INT8OID||(w->ordNumCols==1&&id->varattno!=w->ordColIdx[0])||idout<0||idout>1||!wf||wf->wintype!=INT4OID||wf->winagg||wf->winref!=w->winref||!correct_function(wf->winfnoid)||list_length(wf->args)!=3)return ps;
  Node *gn=linitial(wf->args),*kn=lsecond(wf->args),*rn=lthird(wf->args);
  if(!IsA(gn,Var)||!IsA(kn,Const)||!IsA(rn,Const))return ps;
  Var *g=(Var*)gn;Const *kc=(Const*)kn,*rc=(Const*)rn;
- if(g->varno!=OUTER_VAR||g->varattno<=0||kc->consttype!=INT4OID||kc->constisnull||rc->consttype!=FLOAT8OID||rc->constisnull||DatumGetFloat8(rc->constvalue)!=0.0)return ps;
+ if(g->varno!=OUTER_VAR||g->varattno<=0||kc->consttype!=INT4OID||kc->constisnull||rc->consttype!=FLOAT8OID||(!rc->constisnull&&DatumGetFloat8(rc->constvalue)>0.0))return ps;
  
  int32 k=DatumGetInt32(kc->constvalue);if(k<1)return ps;
  /* Guard supported child shapes. Resolve simple Sort target Vars to
@@ -283,8 +302,9 @@ static PlannedStmt *fused_planner(Query *parse,const char *query_string,int curs
     ||((Var*)idte->expr)->varno<=0||((Var*)gte->expr)->varno<=0)return ps;
   /* Optional scan fusion: remove the upstream sort / index traversal only
   * for a single unfiltered base relation with a unique bigint primary key
-  * and ascending ORDER BY it. Otherwise use original ordered child. */
- bool presort=false;
+  * and ascending or descending ORDER BY it. An unordered, single-table
+  * primary-key query can also consume its original scan order. */
+ int presort=0;bool eligible=false;
  Plan *input=p->lefttree;
  int inid=id->varattno,ing=g->varattno;
  if(compact_sort&&!parse->hasRowSecurity&&parse->jointree&&!parse->jointree->quals
@@ -294,27 +314,31 @@ static PlannedStmt *fused_planner(Query *parse,const char *query_string,int curs
   RangeTblEntry *rte=rt_fetch(((Scan*)base)->scanrelid,ps->rtable);
   Oid cno=InvalidOid,opf,typ;int16 strategy;
   if(rte->rtekind==RTE_RELATION&&rte->relkind==RELKIND_RELATION
-     &&list_length(wc->orderClause)==1){
-   SortGroupClause *sg=linitial_node(SortGroupClause,wc->orderClause);
+     &&list_length(wc->orderClause)<=1&&!has_subclass(rte->relid)){
+   SortGroupClause *sg=wc->orderClause?linitial_node(SortGroupClause,wc->orderClause):NULL;
    Bitmapset *pk=get_primary_key_attnos(rte->relid,false,&cno);
    int att=((Var*)idte->expr)->varattno;
-   bool asc=get_ordering_op_properties(sg->sortop,&opf,&typ,&strategy)
-       &&typ==INT8OID&&strategy==BTLessStrategyNumber;
+   bool ordered=sg&&get_ordering_op_properties(sg->sortop,&opf,&typ,&strategy)
+       &&typ==INT8OID&&(strategy==BTLessStrategyNumber||strategy==BTGreaterStrategyNumber);
    bool idxsafe=true;
    if(IsA(base,IndexScan)){
     IndexScan *is=(IndexScan*)base;
     idxsafe=!is->indexqual&&!is->indexorderby&&OidIsValid(cno)&&is->indexid==get_constraint_index(cno);
    }
-   if(asc&&idxsafe&&bms_num_members(pk)==1&&bms_is_member(att-FirstLowInvalidHeapAttributeNumber,pk)){
+   if(idxsafe&&bms_num_members(pk)==1&&bms_is_member(att-FirstLowInvalidHeapAttributeNumber,pk)){
+    if(!sg&&w->ordNumCols==0)eligible=true;
+    else if(ordered){eligible=true;
     if(IsA(base,IndexScan)){
      SeqScan *sq=makeNode(SeqScan);sq->scan=*(Scan*)base;NodeSetTag(sq,T_SeqScan);
      input=&sq->scan.plan;
     }else input=base;
-    inid=idte->resno;ing=gte->resno;presort=true;
+    inid=idte->resno;ing=gte->resno;presort=strategy==BTGreaterStrategyNumber?2:1;
+    }
    }
    bms_free(pk);
   }
  }
+ if(!eligible)return ps;
  CustomScan *cs=makeNode(CustomScan);
  cs->scan.plan=*p;NodeSetTag(cs,T_CustomScan);
  cs->scan.plan.lefttree=NULL;cs->scan.plan.righttree=NULL;

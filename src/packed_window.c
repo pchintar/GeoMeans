@@ -22,6 +22,9 @@ static uint32_t label_at(const EContext *c,uint32_t i){
 
 #include "packed_search_final.h"
 #include "packed_solver_final.h"
+#include "general_geometry.h"
+#include "general_solver.h"
+#include "general_window.h"
 static Datum portable_impl(FunctionCallInfo fcinfo,bool stock_signature){
  WindowObject win=PG_WINDOW_OBJECT();
  int64 pos=WinGetCurrentPosition(win);
@@ -82,4 +85,4 @@ static Datum portable_impl(FunctionCallInfo fcinfo,bool stock_signature){
 }
 
 Datum next_cluster(PG_FUNCTION_ARGS){return portable_impl(fcinfo,false);}
-Datum next_st_cluster(PG_FUNCTION_ARGS){return portable_impl(fcinfo,true);}
+Datum next_st_cluster(PG_FUNCTION_ARGS){return general_window(fcinfo);}

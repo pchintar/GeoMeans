@@ -1,6 +1,6 @@
 # GeoMeans
 
-**Fast, memory-efficient population-weighted geospatial clustering in PostgreSQL.**
+**Fast, memory-efficient geospatial clustering in PostgreSQL, with optional population weights.**
 
 GeoMeans combines weighted [E-Means](https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means), exact grouped nearest-centroid search and a compact PostgreSQL execution path.
 
@@ -12,7 +12,7 @@ GeoMeans splits a large set of map points into **K** geographic groups, giving h
 
 PostGIS already offers weighted K-Means through `ST_ClusterKMeans`, but on large inputs it can take many seconds and hundreds of megabytes of memory. GeoMeans targets that bottleneck. In the benchmarks below it ran **7.4× to 9.2× faster** than PostGIS, used **49% to 76% less peak memory** and produced **lower weighted SSE** (tighter clusters).
 
-You call `nextopt.ST_ClusterKMeans` with an `OVER (ORDER BY id)` window and get a cluster label for every row. It is an experimental prototype for a specific query shape, not a full replacement for the PostGIS function; see [Build and try it](#build-and-try-it) for the limits.
+Call `nextopt.ST_ClusterKMeans` with the same geometry, K, optional radius and window syntax as PostGIS. A compact execution path handles simple primary-key scans; a general window function handles other query shapes. See [Compatibility](benchmarks/COMPATIBILITY.md) for the supported and tested cases.
 
 ![Real split-screen clustering trace](assets/comparison.gif)
 
@@ -21,6 +21,8 @@ You call `nextopt.ST_ClusterKMeans` with an `OVER (ORDER BY id)` window and get 
 The animation replays recorded centroid updates from standalone runs of both solvers on all 1,844,502 eligible Census blocks. Land is coloured by its nearest current centroid. Both sides begin with identical centroids and share a clock, with the first 0.6 s shown in slow motion. SQL benchmark figures are measured separately.
 
 ## Results
+
+### Original weighted-point benchmark
 
 | Dataset | Points | K | PostGIS | GeoMeans | Speedup | Peak RAM reduction | Weighted SSE reduction |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -48,6 +50,8 @@ PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and
     createdb geomeans_demo
     psql -d geomeans_demo -f scripts/setup.sql
     psql -d geomeans_demo -f tests/sql_smoke.sql
+    psql -d geomeans_demo -f tests/compatibility.sql
+    psql -d geomeans_demo -f tests/compatibility_edges.sql
 
 The C modules preserve the audited implementation and separate native PostGIS from GeoMeans. In a new psql session, before a supported query:
 
@@ -56,9 +60,11 @@ The C modules preserve the audited implementation and separate native PostGIS fr
     SELECT id, nextopt.ST_ClusterKMeans(geom, 64) OVER (ORDER BY id) AS cid
     FROM points;
 
-Coordinates are finite XYZ values; M must be positive. The benchmarks use spherical Earth-centered XYZ in kilometres (radius 6371 km) and population weights. The squared-distance objective is weighted Euclidean chord distance rather than great-circle distance.
+Coordinates are finite XY or XYZ values; a point's M, when present, must be positive. The benchmarks use spherical Earth-centered XYZ in kilometres (radius 6371 km) and population weights. The squared-distance objective is weighted Euclidean chord distance rather than great-circle distance.
 
-For comparison, the untouched native call is public.ST_ClusterKMeans. The optimized executor is intentionally restricted to a top-level, unpartitioned fixed-K, radius-free query with a unique ascending bigint ID, simple scan and ID/label output. This is **not a general drop-in replacement** for all ST_ClusterKMeans usage. Unsupported geometries, query plans, partition layouts and portability beyond the tested environment require further validation.
+The general implementation supports points (XY, XYZ, XYM, XYZM), 2D geometry centroids, 3D bounding-box centers, null/empty geometries, partitioned and joined queries, arbitrary window ordering and `max_radius`. The compact executor is used for guarded, unpartitioned fixed-K, radius-free queries on a single table with a unique bigint primary key and ID/label output, including ascending, descending and unordered scans. Other supported queries use the general window path. GeoMeans returns different cluster assignments from native Lloyd iterations; lower SSE is a workload-dependent result, not a guarantee.
+
+For comparison, the untouched native call is `public.ST_ClusterKMeans`. GeoMeans remains experimental, validated on PostgreSQL 17.12 and PostGIS 3.5.2. It is not certified across every geometry edge case or PostgreSQL version. Existing installs can run `scripts/upgrade.sql` after installing the rebuilt modules, then reconnect.
 
 ## Reproduce the benchmarks
 
@@ -72,7 +78,7 @@ Use a fresh database. The setup creates benchmark tables; never run it against a
     createdb geomeans_bench
     PGDATABASE=geomeans_bench bash scripts/reproduce.sh
 
-See [protocol and caveats](benchmarks/PROTOCOL.md) for exact method ordering, settings, sensitivity checks, and raw evidence. The Linux benchmark reads backend process metadata for memory and module audit, which requires the appropriate administrative database privileges.
+See [protocol and caveats](benchmarks/PROTOCOL.md) for exact method ordering, settings, sensitivity checks, and raw evidence. For the wider workload matrix, see the [compatibility benchmark](benchmarks/COMPATIBILITY.md). The Linux benchmark reads backend process metadata for memory and module audit, which requires the appropriate administrative database privileges.
 
 ## Attribution and license
 
