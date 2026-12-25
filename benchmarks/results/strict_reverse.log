@@ -1,0 +1,1025 @@
+CREATE EXTENSION
+                                                       version                                                       |                                                                                                                                                                postgis_full_version                                                                                                                                                                
+---------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit | POSTGIS="3.5.2 dea6d0a" [EXTENSION] PGSQL="170" GEOS="3.13.1-CAPI-1.19.2" PROJ="9.6.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/home/agent/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db" (compiled against PROJ 9.5.1) LIBXML="2.9.14" LIBJSON="0.18" LIBPROTOBUF="1.5.1" WAGYU="0.5.0 (Internal)"
+(1 row)
+
+CREATE TABLE
+COPY 207431
+UPDATE 207431
+ANALYZE
+CREATE TABLE
+TRUNCATE TABLE
+COPY 377591
+COPY 449085
+COPY 289652
+COPY 230339
+COPY 278166
+COPY 219669
+UPDATE 1844502
+ANALYZE
+ country | count  |   sum    
+---------+--------+----------
+ 06      | 377591 | 39538223
+ 12      | 289652 | 21538187
+ 17      | 278166 | 12812508
+ 36      | 230339 | 20201249
+ 39      | 219669 | 11799448
+ 48      | 449085 | 29145505
+(6 rows)
+
+  count  |    sum    
+---------+-----------
+ 1844502 | 135035120
+(1 row)
+
+CREATE SCHEMA
+CREATE FUNCTION
+ nspname |     proname      |       probin        |      prosrc      | prokind | extname |                             oid                             
+---------+------------------+---------------------+------------------+---------+---------+-------------------------------------------------------------
+ nextopt | st_clusterkmeans | $libdir/emeans_next | next_st_cluster  | w       |         | nextopt.st_clusterkmeans(geometry,integer,double precision)
+ public  | st_clusterkmeans | $libdir/postgis-3   | ST_ClusterKMeans | w       | postgis | st_clusterkmeans(geometry,integer,double precision)
+(2 rows)
+
+              name               | setting | unit 
+---------------------------------+---------+------
+ enable_indexscan                | on      | 
+ enable_seqscan                  | on      | 
+ enable_sort                     | on      | 
+ jit                             | off     | 
+ local_preload_libraries         |         | 
+ max_parallel_workers_per_gather | 0       | 
+ session_preload_libraries       |         | 
+ shared_buffers                  | 16384   | 8kB
+ shared_preload_libraries        |         | 
+ work_mem                        | 262144  | kB
+(10 rows)
+
+ dataset |    n    | distinct_ids | valid_geometry |   weight   | invalid 
+---------+---------+--------------+----------------+------------+---------
+ geo     |  207431 |       207431 |         207431 | 4616820229 |       0
+ census  | 1844502 |      1844502 |        1844502 |  135035120 |       0
+(2 rows)
+
+ROUND 1
+TEST geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.039809 compact_sort=0.007978 id_pack=0.000000 idbytes=0 init=0.030572 shuffle=0.002756 train=0.062765 final=0.007670
+SELECT 207431
+Time: 200.622 ms
+Timing is off.
+ peak_kib 
+----------
+ 32084
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 1452.904 ms (00:01.453)
+Timing is off.
+ peak_kib 
+----------
+ 152512
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.027150 compact_sort=0.006964 id_pack=0.000000 idbytes=0 init=0.051717 shuffle=0.002803 train=0.079167 final=0.011439
+SELECT 207431
+Time: 228.768 ms
+Timing is off.
+ peak_kib 
+----------
+ 92444
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 2101.094 ms (00:02.101)
+Timing is off.
+ peak_kib 
+----------
+ 158232
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.364597 compact_sort=0.177186 id_pack=0.000000 idbytes=0 init=0.152404 shuffle=0.032061 train=0.298029 final=0.035664
+SELECT 1844502
+Time: 1381.510 ms (00:01.382)
+Timing is off.
+ peak_kib 
+----------
+ 192152
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 12380.382 ms (00:12.380)
+Timing is off.
+ peak_kib 
+----------
+ 867856
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+ROUND 2
+TEST geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.039032 compact_sort=0.009266 id_pack=0.000000 idbytes=0 init=0.028079 shuffle=0.002187 train=0.059974 final=0.008169
+SELECT 207431
+Time: 207.510 ms
+Timing is off.
+ peak_kib 
+----------
+ 32820
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 1521.559 ms (00:01.522)
+Timing is off.
+ peak_kib 
+----------
+ 127496
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.043186 compact_sort=0.007806 id_pack=0.000000 idbytes=0 init=0.057377 shuffle=0.002671 train=0.112410 final=0.018711
+SELECT 207431
+Time: 308.024 ms
+Timing is off.
+ peak_kib 
+----------
+ 77788
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 2530.768 ms (00:02.531)
+Timing is off.
+ peak_kib 
+----------
+ 167920
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.344941 compact_sort=0.152267 id_pack=0.000000 idbytes=0 init=0.141726 shuffle=0.057700 train=0.289509 final=0.036186
+SELECT 1844502
+Time: 1382.547 ms (00:01.383)
+Timing is off.
+ peak_kib 
+----------
+ 218396
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 12690.437 ms (00:12.690)
+Timing is off.
+ peak_kib 
+----------
+ 867788
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+ROUND 3
+TEST geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.027283 compact_sort=0.008299 id_pack=0.000000 idbytes=0 init=0.029708 shuffle=0.002194 train=0.057897 final=0.008778
+SELECT 207431
+Time: 189.093 ms
+Timing is off.
+ peak_kib 
+----------
+ 34796
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 1484.609 ms (00:01.485)
+Timing is off.
+ peak_kib 
+----------
+ 142156
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.027259 compact_sort=0.007481 id_pack=0.000000 idbytes=0 init=0.053335 shuffle=0.002407 train=0.081612 final=0.013236
+SELECT 207431
+Time: 235.498 ms
+Timing is off.
+ peak_kib 
+----------
+ 95028
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 2362.100 ms (00:02.362)
+Timing is off.
+ peak_kib 
+----------
+ 172892
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.304768 compact_sort=0.154695 id_pack=0.000000 idbytes=0 init=0.151316 shuffle=0.038882 train=0.370410 final=0.036122
+SELECT 1844502
+Time: 1416.062 ms (00:01.416)
+Timing is off.
+ peak_kib 
+----------
+ 222632
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 11904.754 ms (00:11.905)
+Timing is off.
+ peak_kib 
+----------
+ 867956
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+ROUND 4
+TEST geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.026385 compact_sort=0.008404 id_pack=0.000000 idbytes=0 init=0.029858 shuffle=0.002445 train=0.058761 final=0.008356
+SELECT 207431
+Time: 192.321 ms
+Timing is off.
+ peak_kib 
+----------
+ 34840
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 1354.954 ms (00:01.355)
+Timing is off.
+ peak_kib 
+----------
+ 139984
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.031121 compact_sort=0.009787 id_pack=0.000000 idbytes=0 init=0.051611 shuffle=0.002871 train=0.076879 final=0.012226
+SELECT 207431
+Time: 249.658 ms
+Timing is off.
+ peak_kib 
+----------
+ 80264
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 2058.863 ms (00:02.059)
+Timing is off.
+ peak_kib 
+----------
+ 151244
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.243274 compact_sort=0.152784 id_pack=0.000000 idbytes=0 init=0.144460 shuffle=0.037821 train=0.300113 final=0.033165
+SELECT 1844502
+Time: 1254.627 ms (00:01.255)
+Timing is off.
+ peak_kib 
+----------
+ 208868
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 10834.958 ms (00:10.835)
+Timing is off.
+ peak_kib 
+----------
+ 867720
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+ROUND 5
+TEST geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.031457 compact_sort=0.007191 id_pack=0.000000 idbytes=0 init=0.034688 shuffle=0.003537 train=0.063218 final=0.008862
+SELECT 207431
+Time: 208.746 ms
+Timing is off.
+ peak_kib 
+----------
+ 36920
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 1488.552 ms (00:01.489)
+Timing is off.
+ peak_kib 
+----------
+ 143436
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.030512 compact_sort=0.007869 id_pack=0.000000 idbytes=0 init=0.056538 shuffle=0.004892 train=0.085632 final=0.015107
+SELECT 207431
+Time: 258.060 ms
+Timing is off.
+ peak_kib 
+----------
+ 78880
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST geo 128 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 207431
+Time: 2288.779 ms (00:02.289)
+Timing is off.
+ peak_kib 
+----------
+ 148996
+(1 row)
+
+   n    | unique_ids | assigned | invalid_labels 
+--------+------------+----------+----------------
+ 207431 |     207431 |   207431 |              0
+(1 row)
+
+DO
+TEST census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ t                 | t
+(1 row)
+
+Timing is on.
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.269048 compact_sort=0.161253 id_pack=0.000000 idbytes=0 init=0.162546 shuffle=0.044043 train=0.312012 final=0.038760
+SELECT 1844502
+Time: 1316.260 ms (00:01.316)
+Timing is off.
+ peak_kib 
+----------
+ 208840
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 12163.912 ms (00:12.164)
+Timing is off.
+ peak_kib 
+----------
+ 867600
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+SENSITIVITY census 64 (not identical ordered query; one run each)
+TEST census 64 stock_unordered
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 10132.145 ms (00:10.132)
+Timing is off.
+ peak_kib 
+----------
+ 858752
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+TEST census 64 stock_seqsort
+SET
+SET
+ custom_guc_exists | custom_module_mapped 
+-------------------+----------------------
+ f                 | f
+(1 row)
+
+Timing is on.
+SELECT 1844502
+Time: 13462.711 ms (00:13.463)
+Timing is off.
+ peak_kib 
+----------
+ 1032048
+(1 row)
+
+    n    | unique_ids | assigned | invalid_labels 
+---------+------------+----------+----------------
+ 1844502 |    1844502 |  1844502 |              0
+(1 row)
+
+DO
+VALIDATE geo 64 STOCK
+                                QUERY PLAN                                 
+---------------------------------------------------------------------------
+ WindowAgg
+   Output: id, st_clusterkmeans(geom, 64, NULL::double precision) OVER (?)
+   ->  Index Scan using geo_pkey on public.geo
+         Output: id, geom
+(4 rows)
+
+VALIDATE geo 64 GROUPED
+LOAD
+SET
+SET
+SET
+SET
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Custom Scan (FusedEmeans)
+   Output: id, (nextopt.st_clusterkmeans(geom, 64, '0'::double precision) OVER (?))
+   ->  Seq Scan on public.geo
+         Output: id, geom
+(4 rows)
+
+SET
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.123468 compact_sort=0.010040 id_pack=0.000000 idbytes=0 init=0.040418 shuffle=0.003508 train=0.228854 final=0.063158
+SELECT 207431
+SET
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=0 ingest=0.248908 compact_sort=0.018727 id_pack=0.000000 idbytes=0 init=0.056185 shuffle=0.006367 train=0.318827 final=0.055006
+SELECT 207431
+   n    | mismatches 
+--------+------------
+ 207431 |          0
+(1 row)
+
+VALIDATE geo 128 STOCK
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ WindowAgg
+   Output: id, st_clusterkmeans(geom, 128, NULL::double precision) OVER (?)
+   ->  Index Scan using geo_pkey on public.geo
+         Output: id, geom
+(4 rows)
+
+VALIDATE geo 128 GROUPED
+LOAD
+SET
+SET
+SET
+SET
+                                     QUERY PLAN                                      
+-------------------------------------------------------------------------------------
+ Custom Scan (FusedEmeans)
+   Output: id, (nextopt.st_clusterkmeans(geom, 128, '0'::double precision) OVER (?))
+   ->  Seq Scan on public.geo
+         Output: id, geom
+(4 rows)
+
+SET
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.263917 compact_sort=0.018456 id_pack=0.000000 idbytes=0 init=0.099447 shuffle=0.002659 train=0.456917 final=0.109050
+SELECT 207431
+SET
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=0 ingest=0.215257 compact_sort=0.019763 id_pack=0.000000 idbytes=0 init=0.103218 shuffle=0.005468 train=0.259782 final=0.060944
+SELECT 207431
+   n    | mismatches 
+--------+------------
+ 207431 |          0
+(1 row)
+
+VALIDATE census 64 STOCK
+                                QUERY PLAN                                 
+---------------------------------------------------------------------------
+ WindowAgg
+   Output: id, st_clusterkmeans(geom, 64, NULL::double precision) OVER (?)
+   ->  Index Scan using census_pkey on public.census
+         Output: id, geom
+(4 rows)
+
+VALIDATE census 64 GROUPED
+LOAD
+SET
+SET
+SET
+SET
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Custom Scan (FusedEmeans)
+   Output: id, (nextopt.st_clusterkmeans(geom, 64, '0'::double precision) OVER (?))
+   ->  Seq Scan on public.census
+         Output: id, geom
+(4 rows)
+
+SET
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=1.631932 compact_sort=0.172414 id_pack=0.000000 idbytes=0 init=0.162999 shuffle=0.035368 train=1.021588 final=0.254513
+SELECT 1844502
+SET
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=0 ingest=0.962754 compact_sort=0.167333 id_pack=0.000000 idbytes=0 init=0.160757 shuffle=0.038876 train=1.272752 final=0.273771
+SELECT 1844502
+    n    | mismatches 
+---------+------------
+ 1844502 |          0
+(1 row)
+
+QUALITY geo 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.025657 compact_sort=0.008245 id_pack=0.000000 idbytes=0 init=0.027146 shuffle=0.005283 train=0.057806 final=0.007748
+SELECT 207431
+ matched 
+---------
+  207431
+(1 row)
+
+      weighted_sse      | clusters 
+------------------------+----------
+ 1.1226535592021098e+15 |       64
+(1 row)
+
+QUALITY geo 64 stock
+SELECT 207431
+ matched 
+---------
+  207431
+(1 row)
+
+      weighted_sse      | clusters 
+------------------------+----------
+ 1.2946131225527818e+15 |       64
+(1 row)
+
+QUALITY geo 128 grouped
+LOAD
+SET
+SET
+SET
+SET
+NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.028546 compact_sort=0.007077 id_pack=0.000000 idbytes=0 init=0.065663 shuffle=0.003185 train=0.086220 final=0.011924
+SELECT 207431
+ matched 
+---------
+  207431
+(1 row)
+
+    weighted_sse    | clusters 
+--------------------+----------
+ 521033133005066.06 |      128
+(1 row)
+
+QUALITY geo 128 stock
+SELECT 207431
+ matched 
+---------
+  207431
+(1 row)
+
+   weighted_sse    | clusters 
+-------------------+----------
+ 674958894192782.4 |      128
+(1 row)
+
+QUALITY census 64 grouped
+LOAD
+SET
+SET
+SET
+SET
+NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=0.391168 compact_sort=0.203437 id_pack=0.000000 idbytes=0 init=0.204278 shuffle=0.031357 train=0.322083 final=0.061033
+SELECT 1844502
+ matched 
+---------
+ 1844502
+(1 row)
+
+    weighted_sse    | clusters 
+--------------------+----------
+ 232076425139.43042 |       64
+(1 row)
+
+QUALITY census 64 stock
+SELECT 1844502
+ matched 
+---------
+ 1844502
+(1 row)
+
+    weighted_sse    | clusters 
+--------------------+----------
+ 248354221042.80966 |       64
+(1 row)
+

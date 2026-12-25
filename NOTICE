@@ -1,0 +1,12 @@
+GeoMeans is distributed under GNU GPL version 2 (see LICENSE).
+src/core.h is adapted from PostGIS liblwgeom/lwkmeans.c (PostGIS 3.5.2).
+Original copyright retained:
+  Copyright (c) 2018-2021 Darafei Praliaskouski
+  Copyright (c) 2016 Paul Ramsey
+Upstream PostGIS code and included source snapshots retain their existing notices
+and licensing. Code implementing E-Means is an independent weighted adaptation
+of the algorithm described by the Faiss contributors, not an official Meta
+or PostGIS implementation.
+Reference: https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means
+GeoNames data source: https://www.geonames.org/ (CC BY; raw dataset not bundled).
+Census: U.S. Census Bureau, 2020 TIGER/Line tabulation blocks.
