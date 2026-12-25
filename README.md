@@ -76,4 +76,4 @@ See [protocol and caveats](benchmarks/PROTOCOL.md) for exact method ordering, se
 
 ## Attribution and license
 
-Built on the PostGIS numerical core and inspired by Meta's E-Means work. See [NOTICE](NOTICE) and [LICENSE](LICENSE). GeoMeans is an independent project, not affiliated with or endorsed by PostGIS or Meta.
+GeoMeans is licensed under the GNU GPL, version 2 or later ([LICENSE](LICENSE)). It adapts code from [PostGIS](https://postgis.net) and uses formulas from [Faiss E-Means](https://github.com/facebookresearch/faiss) (MIT). Benchmark data comes from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and the US Census Bureau. See [NOTICE](NOTICE) for copyright and license notices. GeoMeans is an independent project, not affiliated with or endorsed by PostGIS or Meta.
