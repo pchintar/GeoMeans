@@ -1,12 +1,83 @@
-GeoMeans is distributed under GNU GPL version 2 (see LICENSE).
-src/core.h is adapted from PostGIS liblwgeom/lwkmeans.c (PostGIS 3.5.2).
+GeoMeans is distributed under the GNU General Public License, version 2 or later
+(see LICENSE). The following upstream materials retain their original notices
+and terms.
+
+PostGIS numerical core
+----------------------
+src/core.h is adapted from PostGIS 3.5.2 liblwgeom/lwkmeans.c: changes integrate
+PostgreSQL memory/error handling and GeoMeans clustering and execution paths.
 Original copyright retained:
   Copyright (c) 2018-2021 Darafei Praliaskouski
   Copyright (c) 2016 Paul Ramsey
-Upstream PostGIS code and included source snapshots retain their existing notices
-and licensing. Code implementing E-Means is an independent weighted adaptation
-of the algorithm described by the Faiss contributors, not an official Meta
-or PostGIS implementation.
+Source: https://github.com/postgis/postgis/blob/3.5.2/liblwgeom/lwkmeans.c
+License: https://github.com/postgis/postgis/blob/3.5.2/COPYING
+PostGIS source and adapted portions retain their applicable GPL terms.
+
+Faiss E-Means
+-------------
+GeoMeans implements an independent weighted adaptation of the E-Means algorithm,
+not an official Faiss, Meta or PostGIS implementation. The upstream reference
+implementation is MIT-licensed.
 Reference: https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means
-GeoNames data source: https://www.geonames.org/ (CC BY; raw dataset not bundled).
-Census: U.S. Census Bureau, 2020 TIGER/Line tabulation blocks.
+Upstream license:
+MIT License
+
+Copyright (c) Facebook, Inc. and its affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+GeoNames
+--------
+Source: https://www.geonames.org/ (CC BY 4.0)
+License: https://creativecommons.org/licenses/by/4.0/
+Export: https://download.geonames.org/export/dump/cities500.zip
+GeoMeans filters nonpositive population records, converts latitude/longitude
+to spherical XYZ in kilometres, and derives test geometries from these inputs.
+Raw datasets are not bundled with the software.
+
+U.S. Census Bureau
+------------------
+Source: 2020 TIGER/Line tabulation blocks (CA, TX, FL, NY, IL, OH).
+https://www.census.gov/geographies/mapping-files/2020/geo/tiger-line-file.html
+Prepared data uses internal point coordinates and positive population counts.
+The state boundary visualization is derived from Census cartographic boundaries.
+TIGER/Line is a U.S. Census Bureau product name; GeoMeans is not endorsed by the
+Bureau. The boundaries are for statistical purposes, not legal determinations.
+
+us-atlas map outlines
+---------------------
+Demo state outlines are derived from us-atlas 3.0.1 and simplified/extracted
+for the renderer. Source: https://github.com/topojson/us-atlas/tree/v3.0.1
+ISC license:
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+GeoMeans is an independent project; no endorsement by the above projects or
+data providers is implied.

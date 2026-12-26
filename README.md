@@ -109,18 +109,94 @@ For comparison, the untouched native call is `public.ST_ClusterKMeans`. GeoMeans
 
 ## Reproduce the benchmarks
 
-Use a fresh database. The setup creates benchmark tables; never run it against a production database. Data downloads may require substantial bandwidth. The checksums pin the measured snapshots; if GeoNames changes, report that explicitly rather than pooling results across snapshots.
+### 1. Build and prepare the data
 
-    cd benchmarks/data
-    curl -fLsS https://download.geonames.org/export/dump/cities500.zip -o cities500.zip
-    python3 prepare_geonames.py
-    python3 fetch_census.py
-    cd ../..
-    createdb geomeans_bench
-    PGDATABASE=geomeans_bench bash scripts/reproduce.sh
+Use a dedicated, local Linux PostgreSQL instance with administrative database privileges (the memory audit reads the backend's Linux process metadata). The reference environment used PostgreSQL **17.12**, unmodified PostGIS **3.5.2**, GCC 14.2 and an Intel Xeon Platinum 8573C. Install the matching server, client, server development headers and PostGIS extension, plus a C compiler, make, Python 3, curl, Bash and coreutils.
 
-See [protocol and caveats](benchmarks/PROTOCOL.md) for exact method ordering, settings, sensitivity checks, and raw evidence. For the wider workload matrix, see the [compatibility benchmark](benchmarks/COMPATIBILITY.md). The Linux benchmark reads backend process metadata for memory and module audit, which requires the appropriate administrative database privileges.
+```bash
+git clone https://github.com/pchintar/GeoMeans.git
+cd GeoMeans
+
+export PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config
+export PATH="$("$PG_CONFIG" --bindir):$PATH"
+sha256sum -c benchmarks/results/compatibility_final/source.sha256
+make clean
+make
+make test
+sudo make PG_CONFIG="$PG_CONFIG" install
+cmp build/emeans_fused.so "$("$PG_CONFIG" --pkglibdir)/emeans_fused.so"
+cmp build/emeans_next.so "$("$PG_CONFIG" --pkglibdir)/emeans_next.so"
+```
+
+Set `PGHOST`, `PGPORT` and `PGUSER` for the disposable **local** server if needed. Do not preload the GeoMeans libraries globally; stock PostGIS must run in a clean backend.
+
+```bash
+cd benchmarks/data
+curl -fLsS https://download.geonames.org/export/dump/cities500.zip -o cities500.zip
+python3 prepare_geonames.py
+python3 fetch_census.py
+sha256sum -c dataset_sha256.txt
+python3 audit_inputs.py
+cd ../..
+```
+
+The Census downloader retrieves complete DBF entries from the six 2020 TIGER/Line state archives, rather than downloading polygon boundaries. Both methods use every positive-population record (207,431 GeoNames cities and 1,844,502 Census blocks). The converters produce XYZ coordinates in kilometres and population weights.
+
+**Exact snapshot requirement:** GeoNames is updated daily. The measured ZIP contains a cities500.txt entry dated December 25, 2026; the original ZIP is not bundled in this repository. If the downloaded file's SHA-256 differs from [the recorded hashes](benchmarks/data/dataset_sha256.txt), obtain the original snapshot before claiming an exact reproduction. Do not bypass the checksum, or compare results on newer inputs as though they used the original data. The independent row-by-row audit also verifies the generated CSVs.
+
+### 2. Run the full 18-workload benchmark
+
+```bash
+createdb geomeans_bench
+PGDATABASE=geomeans_bench bash scripts/reproduce_compatibility.sh
+```
+
+Use a **new, empty database**. The script loads both datasets, builds the benchmark-only geometry fixtures, runs the SQL smoke and compatibility tests, measures 54 paired runs (108 timed SQL executions), checks complete output coverage and independently validates cluster quality, then runs the edge-case and full-data scalar-versus-grouped label tests. It refuses to overwrite an existing results directory; pass a different output path for a subsequent run in a fresh database.
+
+The two methods run in alternating order in separate fresh backends, with a warm-cache protocol and identical settings (`work_mem=256MB`, JIT off, parallel gather off). The measured operation is full SQL result materialization; setup, warm-up and independent validation are excluded. Peak backend memory is read immediately afterward.
+
+New output appears under `benchmarks/results/reproduction/`:
+
+- `summary.csv` — medians, speedup, memory, SSE, cluster counts and radius for all 18 workloads.
+- `expanded/` and `original_and_general/` — per-run CSVs, query plans and logs.
+- `input_audit.log`, `source_audit.log`, `setup.log` and test logs — data integrity and validation evidence.
+
+Compare with the [published summary](benchmarks/results/compatibility_final/summary.csv), [raw runs and audits](benchmarks/results/compatibility_final), and [compatibility protocol](benchmarks/COMPATIBILITY.md). The native [package hashes](benchmarks/results/compatibility_final/native_packages.sha256) and [binary audit](benchmarks/results/compatibility_final/native_binary_audit.log) identify the reference binaries; archived absolute paths are from the reference machine, not paths required on yours. To check your native binaries, run `sha256sum "$("$PG_CONFIG" --bindir)/postgres" "$("$PG_CONFIG" --pkglibdir)/postgis-3.so"` and compare the hashes. Absolute latency and peak memory depend on platform and cache state.
+
+<details>
+<summary>Reproduce the original three-workload benchmark (five pairs, GeoMeans first)</summary>
+
+The historical table and original video's end card come from the earlier implementation. To reproduce that version rather than measure the expanded implementation using the old protocol, check out the original revision in a separate worktree:
+
+```bash
+git worktree add --detach ../GeoMeans-original 23e098de9cbeda5475c028c6bbee9a295adc69cc
+cp -aL benchmarks/data/cities500.zip benchmarks/data/cities.csv \
+    benchmarks/data/census_*.csv benchmarks/data/??_files ../GeoMeans-original/benchmarks/data/
+cd ../GeoMeans-original
+make clean
+make
+make test
+sudo make PG_CONFIG="$PG_CONFIG" install
+createdb geomeans_original_bench
+PGDATABASE=geomeans_original_bench bash scripts/reproduce.sh
+```
+
+Run on a separate disposable server installation or stop other GeoMeans workloads before replacing installed modules; reconnect all sessions after installing a different version. Restore the current build afterward. The historical runner writes `benchmarks/run.csv` and `benchmarks/run.log`. See the [original protocol](benchmarks/PROTOCOL.md). Do not pool these results with the later 18-workload matrix.
+
+</details>
+
+To regenerate the benchmark visualizations from the published data, see [demo instructions](demo/README.md).
 
 ## Attribution and license
 
-GeoMeans is licensed under the GNU GPL, version 2 or later ([LICENSE](LICENSE)). It adapts code from [PostGIS](https://postgis.net) and uses formulas from [Faiss E-Means](https://github.com/facebookresearch/faiss) (MIT). Benchmark data comes from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and the US Census Bureau. See [NOTICE](NOTICE) for copyright and license notices. GeoMeans is an independent project, not affiliated with or endorsed by PostGIS or Meta.
+GeoMeans is distributed under the **GNU General Public License, version 2 or later** ([GPL text](LICENSE)). This covers the GeoMeans software; separately sourced material retains its upstream license.
+
+| Component | Source and attribution |
+|---|---|
+| Numerical core | Adapted from [PostGIS 3.5.2](https://github.com/postgis/postgis/blob/3.5.2/liblwgeom/lwkmeans.c), GPL; original copyrights retained in `src/core.h`. |
+| Clustering method | Independent weighted adaptation of [Faiss E-Means](https://github.com/facebookresearch/faiss/tree/b5f564c3caf134ca3a48bf52fd4d3200031829b1/contrib/e_means), whose upstream implementation is MIT-licensed. |
+| GeoNames dataset | [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Prepared inputs filter nonpositive population records and convert geographic coordinates to spherical XYZ. |
+| Census dataset | U.S. Census Bureau [2020 TIGER/Line tabulation blocks](https://www.census.gov/geographies/mapping-files/2020/geo/tiger-line-file.html), with population weights and internal point coordinates. |
+| Map outlines in the demo | Derived from [us-atlas 3.0.1](https://github.com/topojson/us-atlas/tree/v3.0.1), ISC license, based on U.S. Census cartographic boundaries. |
+
+See [NOTICE](NOTICE) for upstream copyright and license notices. GeoMeans is an independent project, not affiliated with or endorsed by PostGIS, Meta, GeoNames or the U.S. Census Bureau. The software is provided without warranty under the applicable license.

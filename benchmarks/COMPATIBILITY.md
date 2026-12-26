@@ -8,18 +8,22 @@ constraints. The stock function is left installed and unchanged.
 
 ## Reproduce
 
-Use a fresh development database, PostgreSQL 17 and PostGIS 3.5.2.
+Use the [root README](../README.md#reproduce-the-benchmarks) to build and install
+the benchmarked modules, prepare and audit the pinned datasets, then create a new
+disposable local PostgreSQL database. Run from the repository root:
 
-1. Build and install both modules. Run the original data preparation and
-   `strict_reverse_setup.sh` (see [PROTOCOL.md](PROTOCOL.md)).
-2. Run `psql -X -f tests/sql_smoke.sql`,
-   `psql -X -f tests/compatibility.sql` and
-   `psql -X -f tests/compatibility_edges.sql`.
-3. Run `psql -X -f benchmarks/compatibility_fixtures.sql`. This creates
-   benchmark-only unlogged tables; GeoMeans itself needs no additional storage.
-4. Run `python benchmarks/compatibility_bench.py benchmarks/results/reproduction` and
-   `python benchmarks/summarize_compatibility.py benchmarks/results/reproduction`.
-5. Run `psql -X -f tests/full_fastpath_verification.sql` to compare full original datasets against scalar E-Means.
+    createdb geomeans_bench
+    PGDATABASE=geomeans_bench bash scripts/reproduce_compatibility.sh
+
+The runner verifies source and input hashes, audits every prepared record, sets
+work_mem=256MB, jit=off and max_parallel_workers_per_gather=0, loads the base
+tables, runs smoke/compatibility tests and generates the benchmark-only fixtures.
+It runs the original two case groups in their published order, summarizes the
+18 configurations, checks that all 108 timed rows exist exactly once, then runs
+edge and full-data label verification. The default output directory is
+`benchmarks/results/reproduction/`; supply a new path as the first argument to
+avoid overwriting results. Benchmark fixtures and logs are not requirements of
+the runtime extension.
 
 The final experiment uses three paired runs per case, alternating the order
 (candidate first, stock first, candidate first). Every call runs in a fresh

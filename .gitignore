@@ -13,3 +13,4 @@ benchmarks/run.log
 benchmarks/run.csv
 demo/trace-output/
 *.so
+benchmarks/results/reproduction*/
