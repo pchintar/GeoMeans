@@ -1,10 +1,10 @@
 # GeoMeans
 
-**Faster spatial clustering in PostgreSQL, with lower memory use and lower clustering error.**
+**Faster spatial clustering alternative to PostGIS's `ST_ClusterKMeans` in PostgreSQL, with lower memory use and lower clustering error.**
 
-GeoMeans is an alternative to PostGIS's `ST_ClusterKMeans`. It groups spatial geometries into K clusters for tasks such as service-area planning, facility location and geographic data analysis. Optional weights, such as population, let some locations contribute more to the cluster centres than others.
+GeoMeans groups spatial geometries into K clusters for tasks such as service-area planning, facility location and geographic data analysis. Optional weights, such as population, let some locations contribute more to the cluster centres than others.
 
-On **1,844,502 US Census blocks**, clustering into 64 groups took **1.305 seconds instead of 12.644 seconds** with unmodified PostGIS:
+On **1,844,502 US Census blocks**, clustering into 64 groups using our approach took **only 1.305 seconds compared to 12.644 seconds** with unmodified PostGIS:
 
 | Execution speed | Peak backend memory | Clustering quality |
 | :---: | :---: | :---: |
