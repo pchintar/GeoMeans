@@ -1,0 +1,63 @@
+CREATE EXTENSION
+                                                       version                                                       |                                                                                                                                                                postgis_full_version                                                                                                                                                                
+---------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit | POSTGIS="3.5.2 dea6d0a" [EXTENSION] PGSQL="170" GEOS="3.13.1-CAPI-1.19.2" PROJ="9.6.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/home/agent/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db" (compiled against PROJ 9.5.1) LIBXML="2.9.14" LIBJSON="0.18" LIBPROTOBUF="1.5.1" WAGYU="0.5.0 (Internal)"
+(1 row)
+
+CREATE TABLE
+COPY 207431
+UPDATE 207431
+ANALYZE
+CREATE TABLE
+TRUNCATE TABLE
+COPY 377591
+COPY 449085
+COPY 289652
+COPY 230339
+COPY 278166
+COPY 219669
+UPDATE 1844502
+ANALYZE
+ country | count  |   sum    
+---------+--------+----------
+ 06      | 377591 | 39538223
+ 12      | 289652 | 21538187
+ 17      | 278166 | 12812508
+ 36      | 230339 | 20201249
+ 39      | 219669 | 11799448
+ 48      | 449085 | 29145505
+(6 rows)
+
+  count  |    sum    
+---------+-----------
+ 1844502 | 135035120
+(1 row)
+
+CREATE SCHEMA
+CREATE FUNCTION
+ nspname |     proname      |       probin        |      prosrc      | prokind | extname |                             oid                             
+---------+------------------+---------------------+------------------+---------+---------+-------------------------------------------------------------
+ nextopt | st_clusterkmeans | $libdir/emeans_next | next_st_cluster  | w       |         | nextopt.st_clusterkmeans(geometry,integer,double precision)
+ public  | st_clusterkmeans | $libdir/postgis-3   | ST_ClusterKMeans | w       | postgis | st_clusterkmeans(geometry,integer,double precision)
+(2 rows)
+
+              name               | setting | unit 
+---------------------------------+---------+------
+ enable_indexscan                | on      | 
+ enable_seqscan                  | on      | 
+ enable_sort                     | on      | 
+ jit                             | off     | 
+ local_preload_libraries         |         | 
+ max_parallel_workers_per_gather | 0       | 
+ session_preload_libraries       |         | 
+ shared_buffers                  | 16384   | 8kB
+ shared_preload_libraries        |         | 
+ work_mem                        | 262144  | kB
+(10 rows)
+
+ dataset |    n    | distinct_ids | valid_geometry |   weight   | invalid 
+---------+---------+--------------+----------------+------------+---------
+ geo     |  207431 |       207431 |         207431 | 4616820229 |       0
+ census  | 1844502 |      1844502 |        1844502 |  135035120 |       0
+(2 rows)
+

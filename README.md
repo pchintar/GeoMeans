@@ -161,6 +161,8 @@ New output appears under `benchmarks/results/reproduction/`:
 - `expanded/` and `original_and_general/` — per-run CSVs, query plans and logs.
 - `input_audit.log`, `source_audit.log`, `setup.log` and test logs — data integrity and validation evidence.
 
+A separate [fresh-database reproduction check](benchmarks/results/reproduced/README.md) completed all 108 timed executions and the full-label validation without changing the original results.
+
 Compare with the [published summary](benchmarks/results/compatibility_final/summary.csv), [raw runs and audits](benchmarks/results/compatibility_final), and [compatibility protocol](benchmarks/COMPATIBILITY.md). The native [package hashes](benchmarks/results/compatibility_final/native_packages.sha256) and [binary audit](benchmarks/results/compatibility_final/native_binary_audit.log) identify the reference binaries; archived absolute paths are from the reference machine, not paths required on yours. To check your native binaries, run `sha256sum "$("$PG_CONFIG" --bindir)/postgres" "$("$PG_CONFIG" --pkglibdir)/postgis-3.so"` and compare the hashes. Absolute latency and peak memory depend on platform and cache state.
 
 <details>

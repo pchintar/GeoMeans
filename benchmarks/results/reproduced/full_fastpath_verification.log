@@ -1,0 +1,17 @@
+LOAD
+SET
+SET
+SET
+SET
+CREATE TABLE
+INSERT 0 3
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=0 ingest=0.028905 compact_sort=0.009319 id_pack=0.000000 idbytes=0 init=0.027255 shuffle=0.002588 train=0.095688 final=0.012016
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=207431 k=64 decoded=207431 kernel=3 ingest=0.160799 compact_sort=0.007790 id_pack=0.000000 idbytes=0 init=0.034973 shuffle=0.002427 train=0.133418 final=0.031132
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  dataset=geo K=64 compared=207431 mismatches=0
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=0 ingest=0.022317 compact_sort=0.009605 id_pack=0.000000 idbytes=0 init=0.063524 shuffle=0.002676 train=0.112889 final=0.016852
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=207431 k=128 decoded=207431 kernel=3 ingest=0.091930 compact_sort=0.007898 id_pack=0.000000 idbytes=0 init=0.054036 shuffle=0.002645 train=0.233590 final=0.062739
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  dataset=geo K=128 compared=207431 mismatches=0
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=0 ingest=0.255872 compact_sort=0.179662 id_pack=0.000000 idbytes=0 init=0.307255 shuffle=0.035707 train=0.541296 final=0.043453
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  FUSED n=1844502 k=64 decoded=1844502 kernel=3 ingest=2.719374 compact_sort=0.167955 id_pack=0.000000 idbytes=0 init=0.153702 shuffle=0.047150 train=1.035842 final=0.270289
+psql:tests/full_fastpath_verification.sql:21: NOTICE:  dataset=census K=64 compared=1844502 mismatches=0
+DO

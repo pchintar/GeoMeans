@@ -1,0 +1,68 @@
+LOAD
+SET
+SET
+SET
+SET
+CREATE TABLE
+INSERT 0 18
+psql:tests/compatibility.sql:12: NOTICE:  kmeans_init: there are at least 3 duplicate inputs, number of output clusters may be less than you requested
+psql:tests/compatibility.sql:12: NOTICE:  lwgeom_cluster_kmeans: number of non-empty geometries (0) is less than the number of clusters (3) requested, not all clusters will get data
+psql:tests/compatibility.sql:12: NOTICE:  number of non-empty geometries (0) is less than requested clusters (3)
+SELECT 18
+DO
+                       ?column?                       
+------------------------------------------------------
+ mixed partition/empty/duplicate/3D/2D/weights passed
+(1 row)
+
+psql:tests/compatibility.sql:20: NOTICE:  FUSED n=18 k=4 decoded=1 kernel=3 ingest=0.000061 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+SELECT 18
+SET
+SELECT 18
+DO
+SET
+              ?column?               
+-------------------------------------
+ mixed fused/window agreement passed
+(1 row)
+
+SELECT 18
+DO
+DO
+                     ?column?                      
+---------------------------------------------------
+ invalid K and weight, null/negative radius passed
+(1 row)
+
+SET
+SELECT 1000
+DO
+      ?column?       | clusters 
+---------------------+----------
+ radius limit passed |       45
+(1 row)
+
+SET
+           ?column?           | count 
+------------------------------+-------
+ join/CTE/duplicate-ID passed |    36
+(1 row)
+
+        ?column?        | count 
+------------------------+-------
+ named arguments passed |    18
+(1 row)
+
+psql:tests/compatibility.sql:60: NOTICE:  FUSED n=18 k=4 decoded=1 kernel=3 ingest=0.000047 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+SELECT 18
+psql:tests/compatibility.sql:61: NOTICE:  FUSED n=18 k=4 decoded=1 kernel=3 ingest=0.000075 compact_sort=0.000000 id_pack=0.000000 idbytes=0 init=0.000000 shuffle=0.000000 train=0.000000 final=0.000000
+SELECT 18
+SET
+SELECT 18
+SELECT 18
+DO
+                        ?column?                        
+--------------------------------------------------------
+ descending and unordered fused/window agreement passed
+(1 row)
+

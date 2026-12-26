@@ -1,0 +1,38 @@
+LOAD
+SET
+SET
+SET
+SET
+CREATE TABLE
+INSERT 0 11
+psql:tests/compatibility_edges.sql:13: NOTICE:  kmeans_init: there are at least 5 duplicate inputs, number of output clusters may be less than you requested
+SELECT 11
+DO
+                           ?column?                           
+--------------------------------------------------------------
+ 2D centroid/3D bbox, multis and collection membership passed
+(1 row)
+
+SELECT 9
+SELECT 9
+DO
+               ?column?               
+--------------------------------------
+ dynamic K and non-ID ordering passed
+(1 row)
+
+CREATE TABLE
+INSERT 0 2
+DO
+          ?column?           
+-----------------------------
+ invalid weight error passed
+(1 row)
+
+SELECT 8
+ALTER TABLE
+           ?column?            | count 
+-------------------------------+-------
+ large/toasted geometry passed |     8
+(1 row)
+

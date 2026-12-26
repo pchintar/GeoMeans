@@ -1,0 +1,14 @@
+cities500.zip: OK
+06_files/tl_2020_06_tabblock20.dbf: OK
+12_files/tl_2020_12_tabblock20.dbf: OK
+17_files/tl_2020_17_tabblock20.dbf: OK
+36_files/tl_2020_36_tabblock20.dbf: OK
+39_files/tl_2020_39_tabblock20.dbf: OK
+48_files/tl_2020_48_tabblock20.dbf: OK
+GeoNames raw=237976 positive=207431 nonpositive=30545 deleted=0 population=4616820229 normalized_sha256=bceda4b0ab249a7999ee0fa1adb46614a634a363abe431173e9ccc92c3e4ce8c exact_match=yes
+06 raw=519723 positive=377591 nonpositive=142132 deleted=0 population=39538223 normalized_sha256=0107fc168b8e8c15c5c01fa5f2f3b6053995bec93e76b476c4755ebc4f547084 exact_match=yes
+48 raw=668757 positive=449085 nonpositive=219672 deleted=0 population=29145505 normalized_sha256=5ba2efb1724b63447f40b38f7db366a02945b247853e3eb9bb2240ba5f1b980f exact_match=yes
+12 raw=390066 positive=289652 nonpositive=100414 deleted=0 population=21538187 normalized_sha256=69a19250f232412d7795050fd2b9c46502b72dbe1ccd43a5235c3b3f8bc6d17e exact_match=yes
+36 raw=288819 positive=230339 nonpositive=58480 deleted=0 population=20201249 normalized_sha256=b66bb1577ed3f7dd5cfc58dbc3f375d785a9191a41868499ec9a23447519dd53 exact_match=yes
+17 raw=369978 positive=278166 nonpositive=91812 deleted=0 population=12812508 normalized_sha256=02f5bb310871b49f437ae77cd1377fae478b81ebeae94ea97ea35a31473024e2 exact_match=yes
+39 raw=276428 positive=219669 nonpositive=56759 deleted=0 population=11799448 normalized_sha256=3c9a33af705159652de5140ebc95a1d6eabd634abb8d56923a84578e18dcb30a exact_match=yes
