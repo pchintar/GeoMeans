@@ -14,7 +14,7 @@ All three gains come from the same end-to-end SQL benchmark. Weighted SSE measur
 
 ## Why GeoMeans?
 
-PostGIS uses Lloyd's K-Means algorithm, which repeatedly assigns geometries to their nearest centroid and recomputes cluster centres. For large datasets, these iterations are expensive. PostgreSQL also incurs overhead from buffering window partitions and materializing geometries before clustering can begin.
+[PostGIS](https://postgis.net/) uses Lloyd's K-Means algorithm, which repeatedly assigns geometries to their nearest centroid and recomputes cluster centres. For large datasets, these iterations are expensive. PostgreSQL also incurs overhead from buffering window partitions and materializing geometries before clustering can begin.
 
 GeoMeans tackles both the algorithmic cost and the database overhead:
 
