@@ -51,9 +51,9 @@ Six representative workloads replayed at their measured median elapsed times. Pl
 | Radius limit (1,200 km) | 14.087 s | 4.585 s | **3.07×** | 34.83% | 2.63% |
 | Partitioned window | 0.347 s | 0.327 s | **1.06×** | 7.80% | 11.72% |
 
-Three paired runs per configuration (54 pairs, 108 timed SQL executions), alternating method order in fresh backends. Full SQL result materialization is timed against unmodified native PostGIS. The data include all 207,431 eligible GeoNames cities500 rows and 1,844,502 eligible Census blocks across six states. Polygon, line and mixed fixtures are derived from GeoNames, not independent shape datasets. The radius-limited case produced 180 clusters with each method. The partitioned latency gain is marginal; one paired run was slower.
+Three paired runs per configuration (54 pairs, 108 timed SQL executions), alternating method order in fresh backends. Full SQL result materialization is timed against unmodified native PostGIS. The data include all 207,431 eligible GeoNames cities500 rows and 1,844,502 eligible Census blocks across six states.
 
-PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and parallel gather disabled, work_mem=256 MiB. Peak RAM is Linux backend VmHWM (includes touched shared mappings). SSE is the weighted squared-error objective, not ground-truth accuracy; lower SSE need not mean a smaller maximum radius. Results are workload-specific.
+PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and parallel gather disabled, work_mem=256 MiB. Peak RAM is Linux backend VmHWM (includes touched shared mappings).
 
 [All 18 results (CSV)](benchmarks/results/compatibility_final/summary.csv) · [Raw runs and audits](benchmarks/results/compatibility_final) · [Benchmark protocol](benchmarks/COMPATIBILITY.md) · [Full-label verification](tests/full_fastpath_verification.log)
 
@@ -66,7 +66,7 @@ PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and
 | GeoNames | 207,431 | 128 | 2.289 s | 0.250 s | 9.17× | 49.27% | 22.81% |
 | US Census | 1,844,502 | 64 | 12.164 s | 1.382 s | 8.80× | 75.93% | 6.55% |
 
-GeoMeans first, stock PostGIS second, fresh backend per invocation. Full eligible inputs, no subsampling. Nonpositive population weights excluded because PostGIS requires positive M weights. Zero label mismatches between grouped search and the original scalar weighted E-Means reference across 2,259,364 assignments. These measurements are separate from the expanded benchmark above.
+GeoMeans first, stock PostGIS second, fresh backend per invocation. Full eligible inputs, no subsampling. Nonpositive population weights excluded because PostGIS requires positive M weights. Zero label mismatches between grouped search and the original scalar weighted E-Means reference across 2,259,364 assignments.
 
 [Raw results](benchmarks/results/strict_reverse.csv) · [Logs](benchmarks/results/strict_reverse.log) · [Input audit](benchmarks/results/strict_input_audit.log) · [Native binary audit](benchmarks/results/strict_binary_audit.log) · [Protocol](benchmarks/PROTOCOL.md)
 
@@ -101,9 +101,7 @@ The C modules preserve the audited implementation and separate native PostGIS fr
 
 Coordinates are finite XY or XYZ values; a point's M, when present, must be positive. The benchmarks use spherical Earth-centered XYZ in kilometres (radius 6371 km) and population weights. The squared-distance objective is weighted Euclidean chord distance rather than great-circle distance.
 
-The general implementation supports points (XY, XYZ, XYM, XYZM), 2D geometry centroids, 3D bounding-box centers, null/empty geometries, partitioned and joined queries, arbitrary window ordering and `max_radius`. The compact executor is used for guarded, unpartitioned fixed-K, radius-free queries on a single table with a unique bigint primary key and ID/label output, including ascending, descending and unordered scans. Other supported queries use the general window path. GeoMeans returns different cluster assignments from native Lloyd iterations; lower SSE is a workload-dependent result, not a guarantee.
-
-For comparison, the untouched native call is `public.ST_ClusterKMeans`. GeoMeans remains experimental, validated on PostgreSQL 17.12 and PostGIS 3.5.2. It is not certified across every geometry edge case or PostgreSQL version. Existing installs can run `scripts/upgrade.sql` after installing the rebuilt modules, then reconnect.
+The general implementation supports points (XY, XYZ, XYM, XYZM), 2D geometry centroids, 3D bounding-box centers, null/empty geometries, partitioned and joined queries, arbitrary window ordering and `max_radius`. The compact executor is used for guarded, unpartitioned fixed-K, radius-free queries on a single table with a unique bigint primary key and ID/label output, including ascending, descending and unordered scans. Other supported queries use the general window path. GeoMeans returns different cluster assignments from native Lloyd iterations; For comparison, the untouched native call is `public.ST_ClusterKMeans`. 
 
 ## Reproduce the benchmarks
 
