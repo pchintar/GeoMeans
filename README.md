@@ -53,8 +53,6 @@ Six representative workloads replayed at their measured median elapsed times. Pl
 
 Three paired runs per configuration (54 pairs, 108 timed SQL executions), alternating method order in fresh backends. Full SQL result materialization is timed against unmodified native PostGIS. The data include all 207,431 eligible GeoNames cities500 rows and 1,844,502 eligible Census blocks across six states.
 
-PostgreSQL 17.12 / PostGIS 3.5.2, Intel Xeon Platinum 8573C, warm cache, JIT and parallel gather disabled, work_mem=256 MiB. Peak RAM is Linux backend VmHWM (includes touched shared mappings).
-
 [All 18 results (CSV)](benchmarks/results/compatibility_final/summary.csv) · [Raw runs and audits](benchmarks/results/compatibility_final) · [Benchmark protocol](benchmarks/COMPATIBILITY.md) · [Full-label verification](tests/full_fastpath_verification.log)
 
 <details>
