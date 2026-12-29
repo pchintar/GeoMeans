@@ -28,7 +28,7 @@ No GPU or additional persistent storage is required. Call `nextopt.ST_ClusterKMe
 
 [Watch the MP4](assets/comparison.mp4) · [How the animation was generated](demo/README.md)
 
-The animation replays recorded centroid updates from standalone runs of both solvers on all 1,844,502 eligible Census blocks. Land is coloured by its nearest current centroid. Both sides begin with identical centroids and share a clock, with the first 0.6 s shown in slow motion. Its end card reports the original weighted-point SQL benchmark.
+Recorded solver updates on all 1,844,502 eligible Census blocks, starting from identical centroids. Texas and California are enlarged to highlight movement; the trails connect actual recorded positions and the charts track the largest centroid shift across all 64 clusters. Both solvers share a time-remapped clock. The end card reports the separately measured end-to-end SQL benchmark.
 
 ## Benchmarks
 

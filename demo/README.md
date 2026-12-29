@@ -2,9 +2,11 @@
 
 The animation uses centroid traces recorded from the adapted PostGIS Lloyd numerical core and the production weighted E-Means solver, compiled into a separate instrumented standalone program. It is not a recording of stock PostgreSQL, nor a reconstruction of SQL benchmark durations. Both solvers use the same ordered 1,844,502-point six-state Census input and the same initial centroids.
 
-The renderer draws no points. It colors the land in each state by the nearest centroid at each recorded state, using the same chord distance as the solvers, and marks the centroids that fall inside the state. Colors identify clusters and match across both sides. Each state is enlarged to fill its tile, so the states are not to relative scale.
+The renderer enlarges Texas and California, two views of the full six-state run. Land is coloured by the nearest current centroid using chord distance; it is not a scatter plot of individual Census blocks. Colours identify centroid IDs consistently across both sides. Each state is scaled independently to fit its tile.
 
-Both sides always show the same solver time. The first 0.6 s plays at 0.1x, the video pauses briefly, and the rest plays in real time. No centroid positions are interpolated and there is no generative imagery. The end card reports the separately measured full SQL medians. The solver captures have instrumentation overhead and should not be treated as a benchmark.
+Both sides use a shared, piecewise-remapped solver clock: the busy opening is expanded and the nearly stationary finishing tail is compressed. The preview shows the shared starting centroids before their recorded initialization times. Every displayed position comes from a captured state; white trails join recorded positions, and rings mark the largest moving centroids visible in each tile. No intermediate centroid positions are invented. The shift indicator measures the maximum Euclidean displacement among all 64 centroids since the previous captured state, and the logarithmic chart plots this measure per capture (values at or below 10 m share the bottom of the chart).
+
+The final card reads the Census weighted-point results from [the published SQL benchmark summary](../benchmarks/results/compatibility_final/summary.csv). The instrumented solver timings are not SQL benchmark timings. The renderer creates the GIF, MP4 and final comparison still from the same replay.
 
 Render from the published traces:
 
