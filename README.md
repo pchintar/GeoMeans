@@ -1,4 +1,4 @@
-# GeoMeans
+# GeoMeans - High-performance geospatial clustering using optimized weighted E-Means
 
 **Better & Faster spatial clustering alternative to PostGIS's `ST_ClusterKMeans` in PostgreSQL, with lower memory use and lower clustering error.**
 
